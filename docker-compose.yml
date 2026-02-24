@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_SOURCE=postgresql://heric:senha123@db:5432/shortener?sslmode=disable
+      - REDIS_ADDR=redis:6379
+    depends_on:
+      - redis
+
+  redis:
+    image: "redis:alpine"
+    ports:
+      - "6379:6379"
+
+  db:
+    image: "postgres:17-alpine"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heric -d shortener"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    environment:
+      - POSTGRES_USER=heric
+      - POSTGRES_PASSWORD=senha123
+      - POSTGRES_DB=shortener
+    ports:
+      - "5433:5433"        
